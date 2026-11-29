@@ -616,17 +616,8 @@
       if (r.base && used.has(r.base)) { say(`You’ve already used ${r.baseName} in your chain.`, 'bad'); H.say('Something new, please!', 'oops'); shake(input); return input.select(); }
       if (r.fronts && r.fronts.some(f => usedFronts.has(f))) { say(`“${titled(r.frontText)}” only counts once per chain.`, 'bad'); H.say('That flavor’s been used!', 'oops'); shake(input); return input.select(); }
       if (r.unknown) {
-        // Dot's lists will always miss something real, so the player can vouch for it. A vouched answer
-        // counts as Common (Dot can't tell how rare it is), bonus letters and all.
-        const name = titled(raw);
-        fb.className = 'feedback bad';
-        fb.innerHTML = `Dot doesn't know “${esc(name)}”. <button class="btn link vouch" type="button">It’s real, count it</button>`;
-        fb.querySelector('.vouch').onclick = () => {
-          if (over || used.has(key)) return;
-          accept({ entry: { id: key, tier: TIERS[0] }, name, vouched: true });
-          input.focus();
-        };
-        H.say(pick([`I don't know that ${noun}! Is it real?`, 'Never heard of that one. Is it real?']), 'oops');
+        say(`Dot doesn't know “${titled(raw)}”. Try another ${noun}.`, 'bad');
+        H.say(pick([`I don't know that ${noun}!`, 'Never heard of that one.']), 'oops');
         shake(input);
         return input.select();
       }
@@ -645,7 +636,7 @@
       scoreEl.textContent = `${total()} pts`;
       scoreEl.classList.remove('bump'); void scoreEl.offsetWidth; scoreEl.classList.add('bump');
       // When Dot fixed the spelling, say what she read, so a wrong guess on her part is visible.
-      const read = r.vouched ? ' (on your word)' : r.fuzzy && norm(r.name) !== norm(input.value) ? ` (Dot read “${r.name}”)` : '';
+      const read = r.fuzzy && norm(r.name) !== norm(input.value) ? ` (Dot read “${r.name}”)` : '';
       say((mult > 1 ? `${t.name} ×${mult} (${bonus.join(', ')}) = +${pts}` : `${t.name}! +${t.pts}`) + read, 'good');
       if (mult >= 3) H.say(pick(['All three bonus letters! Tap tap tap tap!', 'Every bonus letter in one go! ×3!']), 'happy');
       else if (mult === 2) H.say(pick(['Two bonus letters! Double postage!', `Ooh, ${bonus.join(' and ')}! ×2!`]), 'happy');
